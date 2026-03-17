@@ -8,7 +8,7 @@
             {
               "id": "...",
               "name": "fibras_list",
-              "value": "[\"FUNO 11\", \"FIBRAMQ 12\", \"DANHOS 13\", \"FMTY 14\", \"FNOVA 17\", \"FPLUS 16\", \"SOMA 21\", \"FIBRAPL 14\", \"TERRA 13\", \"FSHOP 13\", \"FIHO 12\", \"FINN 13\", \"EDUCA 18\", \"STORAGE 18\", \"FCFE 18\"]",
+              "value": "[\"FUNO 11\", \"FIBRAMQ 12\", \"DANHOS 13\", \"FMTY 14\", \"FNOVA 17\", \"FPLUS 16\", \"SOMA 21\", \"FIBRAPL 14\", \"FSHOP 13\", \"FIHO 12\", \"FINN 13\", \"EDUCA 18\", \"STORAGE 18\", \"FCFE 18\"]",
               "type": "array"
             }
           ]
@@ -26,7 +26,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Get static data (read-only during test runs, writable when activated)\nlet staticData;\ntry {\n  staticData = $getWorkflowStaticData('global');\n} catch(e) {\n  staticData = {};\n}\nlet index = staticData.fibra_index ?? 0;\n\nconst fibras = $('fibras-list').item.json.fibras_list;\n\nconst nameMap = {\n  \"FUNO 11\":    \"Fibra Uno\",\n  \"FIBRAMQ 12\": \"Fibra Macquarie\",\n  \"DANHOS 13\":  \"Fibra Danhos\",\n  \"FMTY 14\":    \"Fibra Monterrey\",\n  \"FNOVA 17\":   \"Fibra Nova\",\n  \"FPLUS 16\":   \"Fibra Plus\",\n  \"SOMA 21\":    \"Fibra SOMA\",\n  \"FIBRAPL 14\": \"Fibra Prologis\",\n  \"TERRA 13\":   \"Fibra Terrafina\",\n  \"FSHOP 13\":   \"Fibra Shop\",\n  \"FIHO 12\":    \"Fibra Hotel\",\n  \"FINN 13\":    \"Fibra Inn\",\n  \"EDUCA 18\":   \"Fibra Educa\",\n  \"STORAGE 18\": \"Fibra Storage\",\n  \"FCFE 18\":    \"Fibra CFE\"\n};\nconst ticker = fibras[index];\nconst name = nameMap[ticker] ?? ticker; // fallback to ticker if name not found\n// Save next index — silently skipped during manual test runs\ntry {\n  staticData.fibra_index = (index + 1) % fibras.length;\n} catch(e) {}\nreturn [{ json: { ticker, name, index } }];"
+        "jsCode": "// Get static data (read-only during test runs, writable when activated)\nlet staticData;\ntry {\n  staticData = $getWorkflowStaticData('global');\n} catch(e) {\n  staticData = {};\n}\nlet index = staticData.fibra_index ?? 0;\n\nconst fibras = $('fibras-list').item.json.fibras_list;\n\nconst nameMap = {\n  \"FUNO 11\":    { name: \"Fibra Uno\", domain: \"funo.mx\" },\n  \"FIBRAMQ 12\": { name: \"Fibra Macquarie\", domain: \"fibramacquarie.com\" },\n  \"DANHOS 13\":  { name: \"Fibra Danhos\", domain: \"fibradanhos.com.mx\" },\n  \"FMTY 14\":    { name: \"Fibra Monterrey\", domain: \"fibramty.com\" },\n  \"FNOVA 17\":   { name: \"Fibra Nova\", domain: \"fibra-nova.com\" },\n  \"FPLUS 16\":   { name: \"Fibra Plus\", domain: \"fibraplus.mx\" },\n  \"SOMA 21\":    { name: \"Fibra SOMA\", domain: \"fibrasoma.group\" },\n  \"FIBRAPL 14\": { name: \"Fibra Prologis\", domain: \"fibraprologis.com\" },\n  \"FSHOP 13\":   { name: \"Fibra Shop\", domain: \"fibrashop.mx\" },\n  \"FIHO 12\":    { name: \"Fibra Hotel\", domain: \"fibrahotel.com\" },\n  \"FINN 13\":    { name: \"Fibra Inn\", domain: \"fibrainn.mx\" },\n  \"EDUCA 18\":   { name: \"Fibra Educa\", domain: \"fibraeduca.com\" },\n  \"STORAGE 18\": { name: \"Fibra Storage\", domain: \"fibrastorage.com\" },\n  \"FCFE 18\":    { name: \"Fibra CFE\", domain: \"cfecapital.com.mx\" }\n};\nconst ticker = fibras[index];\nconst details = nameMap[ticker] ?? { name: ticker, domain: \"\" };\n\ntry {\n  staticData.fibra_index = (index + 1) % fibras.length;\n} catch(e) {}\n\nreturn [{ json: { ticker, name: details.name, domain: details.domain, index } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -73,28 +73,8 @@
           ]
         },
         "sendBody": true,
-        "contentType": "=json",
-        "specifyBody": "=keypair",
-        "bodyParameters": {
-          "parameters": [
-            {
-              "name": "=query",
-              "value": "={{ $json.name }} {{ $json.ticker }} noticias inversores México"
-            },
-            {
-              "name": "search_depth",
-              "value": "advanced"
-            },
-            {
-              "name": "max_results",
-              "value": "5"
-            },
-            {
-              "name": "days",
-              "value": "7"
-            }
-          ]
-        },
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $json.name }} {{ $json.ticker }} noticias inversores México\",\n  \"search_depth\": \"advanced\",\n  \"max_results\": 5,\n  \"days\": 7,\n  \"include_domains\": [\n    \"{{ $json.domain }}\",\n    \"elfinanciero.com.mx\",\n    \"eleconomista.com.mx\",\n    \"expansion.mx\",\n    \"cbre.com.mx\",\n    \"jll.com.mx\",\n    \"colliers.com\",\n    \"cushmanwakefield.com\",\n    \"solili.mx\",\n    \"bloomberg.com\",\n    \"reuters.com\",\n    \"forbes.com.mx\",\n    \"investing.com\"\n  ]\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -108,17 +88,17 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "...",
-          "name": "Auth"
+          "name": "Header Auth account"
         },
         "httpBearerAuth": {
           "id": "...",
-          "name": "bearer-auth-tavily"
+          "name": "bearer"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const results = $('search-tavily').item.json.results || [];\nconst fibra = $('set-list').item.json;\n\n// Format the news results into a readable string\nconst newsString = results.map((r, i) => {\n  return `ARTÍCULO ${i+1}:\\nTITULO: ${r.title}\\nURL: ${r.url}\\nCONTENIDO: ${r.content.substring(0, 2500)}`;\n}).join('\\n\\n---\\n\\n');\n\n// Build the final prompt\nconst fullPrompt = `You are an expert financial analyst specialising in Mexican FIBRA (real estate investment trust) instruments.\n\nToday's featured FIBRA is: ${fibra.name} (Ticker: ${fibra.ticker})\n\nHere are the latest news articles found on the internet:\n---\n${newsString || 'No hay noticias recientes.'}\n---\n\nWrite a bilingual (Spanish first, then English) newsletter section called '🏢 Fibra del Día'.\n\nInclude:\n- A brief introduction to what this FIBRA does and what sector it operates in\n- Key highlights from the news (or general performance if no news found)\n- Any important announcements, dividend changes, or price movements\n- A short investor outlook (bullish/neutral/bearish with reasoning)\n- A list of sources with URLs at the end\n\nFormat it cleanly with emojis, bold headers, and bullet points.\nKeep it under 400 words per language.`;\n\nreturn [{ json: { full_prompt: fullPrompt } }];"
+        "jsCode": "const results = $('search-tavily').item.json.results || [];\nconst fibra = $('set-list').item.json;\n\n// Format the news results into a readable string\nconst newsString = results.map((r, i) => {\n  return `ARTÍCULO ${i+1}:\\nTITULO: ${r.title}\\nURL: ${r.url}\\nCONTENIDO: ${r.content.substring(0, 2500)}`;\n}).join('\\n\\n---\\n\\n');\n\n// Build the final prompt\nconst fullPrompt = `You are an expert financial analyst specialising in Mexican FIBRA (real estate investment trust) instruments.\n\nToday's featured FIBRA is: ${fibra.name} (Ticker: ${fibra.ticker})\n\nHere are the latest news articles found on the internet:\n---\n${newsString || 'No hay noticias recientes.'}\n---\n\nWrite a newsletter in Spanish, called '🏢 Fibra del Día'.\n\nInclude:\n- A brief introduction to what this FIBRA does and what sector it operates in\n- Key highlights from the news (or general performance if no news found)\n- Any important announcements, dividend changes, or price movements\n- A short investor outlook (bullish/neutral/bearish with reasoning)\n- A list of sources with URLs at the end\n\nFormat it cleanly with emojis, bold headers, and bullet points.\nKeep it under 400 words per language.`;\n\nreturn [{ json: { full_prompt: fullPrompt } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -131,7 +111,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const results = $('search-tavily-general-news').item.json.results || [];\n\nconst news = results.map((r, i) => {\n  return `ARTÍCULO ${i+1}:\\nTITULO: ${r.title}\\nURL: ${r.url}\\nCONTENIDO: ${r.content.substring(0, 2500)}`;\n}).join('\\n\\n---\\n\\n');\n\nconst fullPrompt = `You are an expert financial analyst specialising in Mexican FIBRA instruments.\n\nHere are the latest news articles about the Mexican FIBRA market from the last 48 hours:\n---\n${news || 'No hay noticias relevantes en las últimas 48 horas.'}\n---\n\nWrite a bilingual (Spanish first, then English) newsletter section called '🔥 Noticias Relevantes del Día'.\n\nInclude:\n- Up to 5 bullet points summarizing the most important news items\n- Each bullet point should mention which specific FIBRA is affected (if applicable) or if it is a macro/market event\n- Each bullet should include a source link\n- If there is no relevant news today, write a short note about current general market conditions\n\nFormat with emojis, bold headers, and bullet points.\nKeep it under 400 words per language.`;\n\nreturn [{ json: { full_prompt: fullPrompt } }]"
+        "jsCode": "const results = $('search-tavily-general-news').item.json.results || [];\n\nconst news = results.map((r, i) => {\n  return `ARTÍCULO ${i+1}:\\nTITULO: ${r.title}\\nURL: ${r.url}\\nCONTENIDO: ${r.content.substring(0, 2500)}`;\n}).join('\\n\\n---\\n\\n');\n\nconst fullPrompt = `You are an expert financial analyst specialising in Mexican FIBRA instruments.\n\nHere are the latest news articles about the Mexican FIBRA market from the last 48 hours:\n---\n${news || 'No hay noticias relevantes en las últimas 48 horas.'}\n---\n\nWrite a newsletter in Spanish and call it '🔥 Noticias Relevantes del Día'.\n\nInclude:\n- Up to 5 bullet points summarizing the most important news items\n- Each bullet point should mention which specific FIBRA is affected (if applicable) or if it is a macro/market event\n- Each bullet should include a source link\n- If there is no relevant news today, write a short note about current general market conditions\n\nFormat with emojis, bold headers, and bullet points.\nKeep it under 400 words per language.`;\n\nreturn [{ json: { full_prompt: fullPrompt } }]"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -159,27 +139,13 @@
         },
         "sendBody": true,
         "contentType": "=json",
-        "specifyBody": "=keypair",
+        "specifyBody": "json",
         "bodyParameters": {
           "parameters": [
-            {
-              "name": "=query",
-              "value": "=FIBRAS México noticias mercado inmobiliario inversión hoy"
-            },
-            {
-              "name": "search_depth",
-              "value": "advanced"
-            },
-            {
-              "name": "max_results",
-              "value": "7"
-            },
-            {
-              "name": "days",
-              "value": "2"
-            }
+            {}
           ]
         },
+        "jsonBody": "{\n  \"query\": \"FIBRAS México noticias mercado inmobiliario inversión hoy\",\n  \"search_depth\": \"advanced\",\n  \"max_results\": 9,\n  \"days\": 2,\n  \"include_domains\": [\n    \"bmv.com.mx\",\n    \"biva.mx\",\n    \"cnbv.gob.mx\",\n    \"banxico.org.mx\",\n    \"elfinanciero.com.mx\",\n    \"eleconomista.com.mx\",\n    \"expansion.mx\",\n    \"forbes.com.mx\",\n    \"mexicobusiness.news\",\n    \"amefibra.com\",\n    \"yahoo.com\",\n    \"investing.com\",\n    \"bloomberg.com\",\n    \"reuters.com\",\n    \"ft.com\"\n  ]\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -193,18 +159,18 @@
       "credentials": {
         "httpHeaderAuth": {
           "id": "...",
-          "name": "Auth"
+          "name": "Header Auth account"
         },
         "httpBearerAuth": {
           "id": "...",
-          "name": "bearer-auth-tavily"
+          "name": "tav"
         }
       }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/your-model:generateContent",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
@@ -228,18 +194,18 @@
         -256
       ],
       "id": "...",
-      "name": "summarize-gemini",
+      "name": "summarize",
       "credentials": {
         "httpHeaderAuth": {
           "id": "...",
-          "name": "Auth"
+          "name": "Header Auth account"
         }
       }
     },
     {
       "parameters": {
         "method": "POST",
-        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/your-model:generateContent",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
@@ -263,17 +229,17 @@
         48
       ],
       "id": "...",
-      "name": "summarize-gemini1",
+      "name": "summarize2",
       "credentials": {
         "httpHeaderAuth": {
           "id": "...",
-          "name": "Auth"
+          "name": "Header Auth account"
         }
       }
     },
     {
       "parameters": {
-        "jsCode": "const section1 = $('summarize-gemini').first().json.candidates[0].content.parts[0].text;\nconst section2 = $('summarize-gemini1').first().json.candidates[0].content.parts[0].text;\n\nconst today = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });\n\nconst html = `\n<html><body style=\"font-family: Arial, sans-serif; max-width: 680px; margin: auto; color: #222;\">\n  <div style=\"background: #1a1a2e; color: white; padding: 24px; border-radius: 8px 8px 0 0; text-align: center;\">\n    <h1 style=\"margin:0;\">📊 Fibras Newsletter</h1>\n    <p style=\"margin:4px 0; color: #aaa;\">${today}</p>\n  </div>\n  <div style=\"padding: 24px; background: #fafafa; border: 1px solid #eee; border-radius: 0 0 8px 8px;\">\n    ${section1.replace(/\\n/g, '<br>')}\n    <hr style=\"margin: 32px 0; border-color: #eee;\">\n    ${section2.replace(/\\n/g, '<br>')}\n    <hr style=\"margin: 32px 0; border-color: #eee;\">\n    <p style=\"font-size: 12px; color: #999; text-align: center;\">\n      Fibras Newsletter · Enviado automáticamente · Solo para uso informativo, no es asesoría financiera.\n    </p>\n  </div>\n</body></html>\n`;\n\nreturn [{ json: { subject: `📊 Fibras Newsletter — ${today}`, html } }];"
+        "jsCode": "const section1 = $('summarize').first().json.candidates[0].content.parts[0].text;\nconst section2 = $('summarize2').first().json.candidates[0].content.parts[0].text;\n\nconst today = new Date().toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });\n\nconst html = `\n<html><body style=\"font-family: Arial, sans-serif; max-width: 680px; margin: auto; color: #222;\">\n  <div style=\"background: #1a1a2e; color: white; padding: 24px; border-radius: 8px 8px 0 0; text-align: center;\">\n    <h1 style=\"margin:0;\">📊 Fibras Newsletter</h1>\n    <p style=\"margin:4px 0; color: #aaa;\">${today}</p>\n  </div>\n  <div style=\"padding: 24px; background: #fafafa; border: 1px solid #eee; border-radius: 0 0 8px 8px;\">\n    ${section1.replace(/\\n/g, '<br>')}\n    <hr style=\"margin: 32px 0; border-color: #eee;\">\n    ${section2.replace(/\\n/g, '<br>')}\n    <hr style=\"margin: 32px 0; border-color: #eee;\">\n    <p style=\"font-size: 12px; color: #999; text-align: center;\">\n      Fibras Newsletter · Enviado automáticamente · Solo para uso informativo, no es asesoría financiera.\n    </p>\n  </div>\n</body></html>\n`;\n\nreturn [{ json: { subject: `📊 Fibras Newsletter — ${today}`, html } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -286,7 +252,7 @@
     },
     {
       "parameters": {
-        "sendTo": "first_contact@mail.com, second_contact@mail.com",
+        "sendTo": "rec_1@mail.com, rec_2@mail.com",
         "subject": "={{ $json.subject }}",
         "message": "={{ $json.html }}",
         "options": {}
@@ -299,11 +265,11 @@
       ],
       "id": "...",
       "name": "Send a message",
-      "webhookId": "a510...380faf",
+      "webhookId": "...",
       "credentials": {
         "gmailOAuth2": {
           "id": "...",
-          "name": "send-mail"
+          "name": "..."
         }
       }
     },
@@ -374,7 +340,7 @@
       "main": [
         [
           {
-            "node": "summarize-gemini",
+            "node": "summarize",
             "type": "main",
             "index": 0
           }
@@ -396,14 +362,14 @@
       "main": [
         [
           {
-            "node": "summarize-gemini1",
+            "node": "summarize2",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "summarize-gemini1": {
+    "summarize2": {
       "main": [
         [
           {
@@ -414,7 +380,7 @@
         ]
       ]
     },
-    "summarize-gemini": {
+    "summarize": {
       "main": [
         [
           {
@@ -454,10 +420,10 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "8827...58041",
+  "versionId": "...",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "addb2...b1fb84"
+    "instanceId": "..."
   },
   "id": "...",
   "tags": []
