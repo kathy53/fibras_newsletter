@@ -15,21 +15,20 @@ A continuación se presenta una lista de las principales Fibras que cotizan en l
 
 ## Fibras 100% Industriales y Logísticas
 8. **Fibra Prologis (FIBRAPL 14)**: Líder en el sector de bienes raíces logísticos y naves industriales (clase A).
-9. **Fibra Terrafina (TERRA 13)**: Fuerte portafolio industrial (*Nota: En 2024 experimentó un proceso de adquisición/Oferta Pública de Adquisición por parte de FIBRAPL*).
 
 ## Fibras Comerciales
-10. **Fibra Shop (FSHOP 13)**: Especializada exclusivamente en centros comerciales en México.
+9. **Fibra Shop (FSHOP 13)**: Especializada exclusivamente en centros comerciales en México.
 
 ## Fibras Hoteleras
-11. **Fibra Hotel (FIHO 12)**: Especializada en hoteles de negocios y servicio selecto.
-12. **Fibra Inn (FINN 13)**: Especializada en hoteles enfocados al viajero de negocios.
+10. **Fibra Hotel (FIHO 12)**: Especializada en hoteles de negocios y servicio selecto.
+11. **Fibra Inn (FINN 13)**: Especializada en hoteles enfocados al viajero de negocios.
 
 ## Fibras Especializadas
-13. **Fibra Educa (EDUCA 18)**: Especializada en el arrendamiento de inmuebles del sector educativo (universidades, escuelas).
-14. **Fibra Storage (STORAGE 18)**: Especializada en el arrendamiento de mini-bodegas (self-storage).
+12. **Fibra Educa (EDUCA 18)**: Especializada en el arrendamiento de inmuebles del sector educativo (universidades, escuelas).
+13. **Fibra Storage (STORAGE 18)**: Especializada en el arrendamiento de mini-bodegas (self-storage).
 
 ## Fibras de Infraestructura / Energía (Fibras E)
-15. **Fibra CFE (FCFE 18)**: Fideicomiso enfocado en la transmisión de energía eléctrica, respaldado por la Comisión Federal de Electricidad (CFE).
+14. **Fibra CFE (FCFE 18)**: Fideicomiso enfocado en la transmisión de energía eléctrica, respaldado por la Comisión Federal de Electricidad (CFE).
 
 ---
 *Nota para la app: Al seleccionar de manera aleatoria una fibra para el newsletter, puedes utilizar explícitamente el ticker (ej. "FUNO 11") además de su nombre, ya que esto ayuda al LLM y a los buscadores a encontrar noticias financieras con mayor exactitud en internet.*
