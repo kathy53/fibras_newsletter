@@ -43,7 +43,21 @@ Return to n8n and try again
 
 ---
 
-## Note on "Production" Status
-- **Safety**: Setting the app to **"Production"** in Google Cloud does **NOT** make your data public. Only your n8n instance (which has your unique Client Secret) can use it.
-- **Persistence**: You **MUST** set it to "Production" (click **"Publish App"**) so that the connection doesn't expire every 7 days. This allows the daily newsletter to run forever without you logging in again.
+## CRITICAL: "Production" Status & Re-authorization
+To prevent your n8n connection from expiring every 7 days, you must complete these two steps **in order**:
+
+### Step 1: Publish the App in Google Cloud
+- Go to the **OAuth consent screen** in the Google Cloud Console.
+- Click **"Publish App"** to set the publishing status to **"In production"**.
+- **Safety**: Setting the app to production does **NOT** make your data public. Only your n8n instance (which has your unique Client Secret) can use it.
 - **Verification**: You do **NOT** need to submit the app for verification. Google allows "Unverified" apps for private use indefinitely.
+
+### Step 2: Re-authorize in n8n (Crucial!)
+If you connected your n8n credential *before* publishing the app (while it was still in "Testing" mode), your token will still expire after 7 days. You must generate a new permanent token:
+1. Open your n8n workflow and click on your **Gmail node**.
+2. In the settings, click on the **"Credential for Gmail OAuth2 API"** to edit it.
+3. Click **"Sign in with Google"** (or Connect/Reconnect).
+4. Log in with your Gmail account and accept the unverified app warnings.
+5. Click **Save** in n8n once redirected back.
+
+This sequence guarantees a permanent token, allowing your daily automation to run indefinitely without requiring you to log in again.
